@@ -1,6 +1,6 @@
 import React, { useState, useEffect } from "react";
 import Alert from "./Alert.jsx";
-
+import BASE_URL from "./Config.jsx"
 
 function Categories({ token }) {
     const [categories, setCategories] = useState([]);
@@ -11,7 +11,7 @@ function Categories({ token }) {
     const [AlertAdd, setAlertAdd] = useState({'error':{'show': false, 'text': ''}, 'success': {'show': false, 'text': ''}});
 
     const loadData = () =>{
-        fetch('/api/categories',{headers: {'Authorization': token}})
+        fetch(BASE_URL+'/api/v1/money/categories',{headers: {'Authorization': token}})
              .then((response) => response.json())
              .then((data) => {
                 console.log(data);
@@ -24,7 +24,7 @@ function Categories({ token }) {
     };
 
     const joinCategory = async (from, to) => {
-        let result = await fetch('/api/categories/join?category_from='+from+'&category_to='+to, { method: 'POST', headers: {'Authorization': token}})
+        let result = await fetch(BASE_URL+'/api/v1/money/categories/join?category_from='+from+'&category_to='+to, { method: 'POST', headers: {'Authorization': token}})
         let json_data = await result.json()
         if (json_data.status == 'SUCCESS') {
             setAlertUpdate({'error':{'show': false, 'text': ''}, 'success': {'show': true, 'text': 'Слияние категорий прошло успешно.'}});
@@ -45,7 +45,7 @@ function Categories({ token }) {
         else type = 'False'
         console.log(id, name, description, type, join)
 
-        let result = await fetch('/api/categories?name='+name+'&description='+description+'&category='+id+'&income='+type, { method: 'POST', headers: {'Authorization': token}})
+        let result = await fetch(BASE_URL+'/api/v1/money/categories?name='+name+'&description='+description+'&category='+id+'&income='+type, { method: 'POST', headers: {'Authorization': token}})
         let json_data = await result.json()
         if (json_data.status == 'SUCCESS') {
             setAlertUpdate({'error':{'show': false, 'text': ''}, 'success': {'show': true, 'text': 'Данные сохранены.'}});
@@ -67,7 +67,7 @@ function Categories({ token }) {
         if (type == 'income') type = 'True'
         else type = 'False'
 
-        let result = await fetch('/api/categories?name='+name+'&income='+type+'&description='+description, { method: 'PUT', headers: {'Authorization': token}})
+        let result = await fetch(BASE_URL+'/api/v1/money/categories?name='+name+'&income='+type+'&description='+description, { method: 'PUT', headers: {'Authorization': token}})
         let json_data = await result.json()
         if (json_data.status == 'SUCCESS') {
             setAlertAdd({'error':{'show': false, 'text': ''}, 'success': {'show': true, 'text': 'Категория добавлена.'}});
@@ -80,7 +80,7 @@ function Categories({ token }) {
 
     const deleteCategory = async (id) => {
         console.log('Delete: '+id)
-        let result = await fetch('/api/categories?category='+id, { method: 'DELETE', headers: {'Authorization': token}})
+        let result = await fetch(BASE_URL+'/api/v1/money/categories?category='+id, { method: 'DELETE', headers: {'Authorization': token}})
         let json_data = await result.json()
         if (json_data.status == 'SUCCESS') {
             setAlertUpdate({'error':{'show': false, 'text': ''}, 'success': {'show': true, 'text': 'Категория удалена.'}});

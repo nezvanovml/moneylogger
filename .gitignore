@@ -1,1 +1,5 @@
-/front/node_modules/
+front/node_modules/
+backend/venv/
+*/__pycache__/
+backend/*/__pycache__/
+*/.pytest_cache/

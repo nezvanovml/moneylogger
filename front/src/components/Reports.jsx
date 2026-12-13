@@ -2,6 +2,7 @@ import React, { useState, useEffect } from "react";
 import Alert from "./Alert.jsx";
 import { Chart as ChartJS, ArcElement, Tooltip, Legend } from 'chart.js';
 import { Doughnut } from 'react-chartjs-2';
+import BASE_URL from "./Config.jsx"
 
 ChartJS.register(ArcElement, Tooltip, Legend);
 
@@ -33,7 +34,7 @@ function Reports({ token }) {
     const loadData = async () =>{
 
 
-        fetch('/api/categories',{headers: {'Authorization': token}})
+        fetch(BASE_URL+'/api/v1/money/categories',{headers: {'Authorization': token}})
              .then((response) => response.json())
              .then((data) => {
                 console.log(data);
@@ -43,7 +44,7 @@ function Reports({ token }) {
                 console.log(err.message);
              });
 
-        let transactions = await fetch('/api/transactions?start_date='+startDate+'&end_date='+endDate+'&category='+searchCategory, {headers: {'Authorization': token}})
+        let transactions = await fetch(BASE_URL+'/api/v1/money/transactions?start_date='+startDate+'&end_date='+endDate+'&category='+searchCategory, {headers: {'Authorization': token}})
              .then((response) => response.json())
              .catch((err) => {
                 console.log(err.message);

@@ -4,10 +4,11 @@ import Alert from "./Alert.jsx";
 import img_interface from '../img/interface.png'
 import img_diagram from '../img/graph.png'
 import img_homescreen from '../img/homescreen.png'
+import BASE_URL from "./Config.jsx"
 
 async function loginUser(credentials) {
 console.log(JSON.stringify(credentials))
- return fetch('/api/login', {
+ return fetch(BASE_URL+'/api/v1/auth/login', {
    method: 'POST',
    headers: {
      'Content-Type': 'application/json'
@@ -37,13 +38,13 @@ export default function Login({ setToken }) {
         console.log(email, first_name, last_name, birthdate, password_new_1, password_new_2)
         let data = {"email":email, "password": password_new_1, "first_name":first_name, "last_name": last_name, "birthdate": birthdate}
         if(password_new_1 === password_new_2){
-            let result = await fetch('/api/register', { method: 'PUT', headers: {'Content-Type': 'application/json'}, body: JSON.stringify(data)})
+            let result = await fetch(BASE_URL+'/api/v1/auth/register', { method: 'PUT', headers: {'Content-Type': 'application/json'}, body: JSON.stringify(data)})
             let json_data = await result.json()
             if(json_data){
                     if (json_data.status == 'SUCCESS') {
                         setAlertRegister({'error':{'show': false, 'text': ''}, 'success': {'show': true, 'text': 'Пользователь зарегистрирован.'}});
                         let credentials = {'email': email, 'password': password_new_1}
-                        let result = await fetch('/api/login', {method: 'POST', headers: {'Content-Type': 'application/json'}, body: JSON.stringify(credentials)})
+                        let result = await fetch(BASE_URL+'/api/v1/auth/login', {method: 'POST', headers: {'Content-Type': 'application/json'}, body: JSON.stringify(credentials)})
                         let json_data = await result.json()
                         if(json_data.status == 'SUCCESS'){
                             console.log('Token: ' + json_data.token)
@@ -69,7 +70,7 @@ export default function Login({ setToken }) {
     let credentials = {'email': email, 'password': password}
     console.log(JSON.stringify(credentials))
 
-    let result = await fetch('/api/login', {method: 'POST', headers: {'Content-Type': 'application/json'}, body: JSON.stringify(credentials)})
+    let result = await fetch(BASE_URL+'/api/v1/auth/login', {method: 'POST', headers: {'Content-Type': 'application/json'}, body: JSON.stringify(credentials)})
     let json_data = await result.json()
     if(json_data.status == 'SUCCESS'){
         console.log('Token: ' + json_data.token)

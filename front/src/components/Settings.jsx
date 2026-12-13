@@ -1,6 +1,7 @@
 import React, { useState, useEffect } from "react";
 import axios from 'axios';
 import Alert from "./Alert.jsx";
+import BASE_URL from "./Config.jsx"
 
 function Fileupload( { token } ) {
     const [AlertUpload, setAlertUpload] = useState({'error':{'show': false, 'text': ''}, 'success': {'show': false, 'text': ''}});
@@ -16,7 +17,7 @@ function Fileupload( { token } ) {
       );
       console.log(e.target.files[0]);
       if(e.target.files[0] != null) {
-            let result = await axios.post("api/import/csv", formData, {headers: {'Authorization': token}});
+            let result = await axios.post(BASE_URL+"/api/v1/money/import/csv", formData, {headers: {'Authorization': token}});
 
             if (result.data.status == 'SUCCESS') {
                     setAlertUpload({'error':{'show': false, 'text': '.'}, 'success': {'show': true, 'text': 'Добавлено транзакций: '+result.data.transactions}});
@@ -46,7 +47,7 @@ function Settings({ token }) {
     const [AlertTruncate, setAlertTruncate] = useState({'error':{'show': false, 'text': ''}, 'success': {'show': false, 'text': ''}});
 
     const exportData = () => {
-		fetch('/api/export/csv', { method: 'GET', headers: {'Authorization': token}})
+		fetch(BASE_URL+'/api/v1/money/export/csv', { method: 'GET', headers: {'Authorization': token}})
 			.then(response => {
 				response.blob().then(blob => {
 					let url = window.URL.createObjectURL(blob);
@@ -67,7 +68,7 @@ function Settings({ token }) {
 
     const fullLogout = async e => {
         console.log('loging out with token destroying.')
-        let result = await fetch('/api/destroy_token', { method: 'POST', headers: {'Authorization': token}})
+        let result = await fetch(BASE_URL+'/api/v1/auth/destroy_token', { method: 'POST', headers: {'Authorization': token}})
         if (result.status == 200) {
             localStorage.removeItem('token');
             window.location.href = '/';
@@ -82,7 +83,7 @@ function Settings({ token }) {
         const target = e.target;
         console.log(target.name)
         if(target.name != 'email'){
-            let result = await fetch('/api/user?'+target.name+'='+target.value, { method: 'POST', headers: {'Authorization': token}})
+            let result = await fetch(BASE_URL+'/api/v1/auth/user?'+target.name+'='+target.value, { method: 'POST', headers: {'Authorization': token}})
             if (result.status == 201){
                 setAlertPersonal({'error':{'show': false, 'text': ''}, 'success': {'show': true, 'text': 'Изменения сохранены.'}});
                 loadData();
@@ -103,7 +104,7 @@ function Settings({ token }) {
         if(current_password.length > 0 && new_password.length > 0 && new_password === new_password_repeat){
         let data = {'old_password': current_password, 'new_password': new_password}
         console.log(data)
-            let result = await fetch('/api/change_password', { method: 'POST', headers: {'Authorization': token, 'Content-Type': 'application/json'}, body: JSON.stringify(data)}).catch(console.error)
+            let result = await fetch(BASE_URL+'/api/v1/auth/change_password', { method: 'POST', headers: {'Authorization': token, 'Content-Type': 'application/json'}, body: JSON.stringify(data)}).catch(console.error)
             console.log(await result.json())
             if (result.status == 201) {
                 setAlertPassword({'error':{'show': false, 'text': '.'}, 'success': {'show': true, 'text': 'Пароль изменён.'}});
@@ -127,7 +128,7 @@ function Settings({ token }) {
         if(current_password.length > 0){
         let data = {'password': current_password}
         console.log(data)
-            let result = await fetch('/api/clear_all', { method: 'DELETE', headers: {'Authorization': token, 'Content-Type': 'application/json'}, body: JSON.stringify(data)}).catch(console.error)
+            let result = await fetch(BASE_URL+'/api/v1/money/clear_all', { method: 'DELETE', headers: {'Authorization': token, 'Content-Type': 'application/json'}, body: JSON.stringify(data)}).catch(console.error)
             console.log(await result.json())
             let json_data = await result.json()
             if(json_data){
@@ -148,7 +149,7 @@ function Settings({ token }) {
     }
 
     const loadData = () =>{
-        fetch('/api/user',{headers: {'Authorization': token}})
+        fetch(BASE_URL+'/api/v1/auth/user',{headers: {'Authorization': token}})
              .then((response) => response.json())
              .then((data) => {
                 console.log(data);

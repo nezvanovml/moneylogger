@@ -1,6 +1,7 @@
 import React, { useState, useEffect } from "react";
 
 import Alert from "./Alert.jsx";
+import BASE_URL from "./Config.jsx"
 
 const subtractMonths = (date, months) => {
       const result = new Date(date);
@@ -28,7 +29,7 @@ function Transactions({ token }) {
     const [AlertAdd, setAlertAdd] = useState({'error':{'show': false, 'text': ''}, 'success': {'show': false, 'text': ''}});
 
     const loadData = (start, end, category) =>{
-        fetch('/api/transactions?start_date='+start+'&end_date='+end+'&category='+category, {headers: {'Authorization': token}})
+        fetch(BASE_URL+'/api/v1/money/transactions?start_date='+start+'&end_date='+end+'&category='+category, {headers: {'Authorization': token}})
              .then((response) => response.json())
              .then((data) => {
                 console.log(data);
@@ -48,7 +49,7 @@ function Transactions({ token }) {
                 console.log(err.message);
              });
 
-        fetch('/api/categories',{headers: {'Authorization': token}})
+        fetch(BASE_URL+'/api/v1/money/categories',{headers: {'Authorization': token}})
              .then((response) => response.json())
              .then((data) => {
                 console.log(data);
@@ -80,7 +81,7 @@ function Transactions({ token }) {
         let comment = e.target.elements.comment.value;
         let id = e.target.elements.id.value;
         //if (!(categories.find(o => o.id == category).income)) sum = sum * (-1);
-        let result = await fetch('/api/transactions?category='+category+'&date='+date+'&sum='+sum+'&comment='+comment+'&transaction='+id, { method: 'POST', headers: {'Authorization': token}})
+        let result = await fetch(BASE_URL+'/api/v1/money/transactions?category='+category+'&date='+date+'&sum='+sum+'&comment='+comment+'&transaction='+id, { method: 'POST', headers: {'Authorization': token}})
         let json_data = await result.json()
         if (json_data.status == 'SUCCESS') {
             setAlertUpdate({'error':{'show': false, 'text': ''}, 'success': {'show': true, 'text': 'Данные сохранены.'}});
@@ -99,7 +100,7 @@ function Transactions({ token }) {
         let category = e.target.elements.category.value;
         let comment = e.target.elements.comment.value;
         //if (!(categories.find(o => o.id == category).income)) sum = sum * (-1);
-        let result = await fetch('/api/transactions?category='+category+'&date='+date+'&sum='+sum+'&comment='+comment, { method: 'PUT', headers: {'Authorization': token}})
+        let result = await fetch(BASE_URL+'/api/v1/money/transactions?category='+category+'&date='+date+'&sum='+sum+'&comment='+comment, { method: 'PUT', headers: {'Authorization': token}})
         let json_data = await result.json()
         if (json_data.status == 'SUCCESS') {
             setAlertAdd({'error':{'show': false, 'text': ''}, 'success': {'show': true, 'text': 'Транзакция добавлена.'}});
@@ -112,7 +113,7 @@ function Transactions({ token }) {
 
     const deleteTransaction = async (id) => {
         console.log('Delete: '+id)
-        let result = await fetch('/api/transactions?transaction='+id, { method: 'DELETE', headers: {'Authorization': token}})
+        let result = await fetch(BASE_URL+'/api/v1/money/transactions?transaction='+id, { method: 'DELETE', headers: {'Authorization': token}})
         let json_data = await result.json()
         if (json_data.status == 'SUCCESS') {
             setAlertUpdate({'error':{'show': false, 'text': ''}, 'success': {'show': true, 'text': 'Транзакция удалена.'}});
