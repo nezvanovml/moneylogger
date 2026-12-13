@@ -1,17 +1,22 @@
 from flask import request
 from backend.auth.models import User, Role, userxrole
 from backend.extensions import db
-from sqlalchemy.sql import select, update, insert, delete
+from sqlalchemy.sql import select, delete
 
-import datetime
 import hashlib
 
 
 def add_user(email, password, first_name, last_name, birthdate, active=True):
     user = User.query.filter(User.email == email).first()
     if not user:
-        user = User(email=email, password=hashlib.sha256(password.encode('utf-8')).hexdigest(),
-                    first_name=first_name, last_name=last_name, active=active, birthdate=birthdate)
+        user = User(
+            email=email,
+            password=hashlib.sha256(password.encode("utf-8")).hexdigest(),
+            first_name=first_name,
+            last_name=last_name,
+            active=active,
+            birthdate=birthdate,
+        )
         try:
             db.session.add(user)
             db.session.commit()
@@ -44,8 +49,10 @@ def add_role_for_user(user_id, role_id):
     if user and role:
         conn = db.engine.connect()
         result = conn.execute(
-            select(userxrole).where(userxrole.c.user == user.id,
-                                    userxrole.c.role == role.id))
+            select(userxrole).where(
+                userxrole.c.user == user.id, userxrole.c.role == role.id
+            )
+        )
         if not result.fetchone():
             conn.execute(userxrole.insert().values(user=user.id, role=role.id))
             return True
@@ -61,12 +68,16 @@ def remove_role_for_user(user_id, role_id):
     if user and role:
         conn = db.engine.connect()
         result = conn.execute(
-            select(userxrole).where(userxrole.c.user == user.id,
-                                    userxrole.c.role == role.id))
+            select(userxrole).where(
+                userxrole.c.user == user.id, userxrole.c.role == role.id
+            )
+        )
         if result.fetchone():
             conn.execute(
-                delete(userxrole).where(userxrole.c.user == user.id,
-                                        userxrole.c.role == role.id))
+                delete(userxrole).where(
+                    userxrole.c.user == user.id, userxrole.c.role == role.id
+                )
+            )
             return True
         else:
             return False
@@ -74,11 +85,8 @@ def remove_role_for_user(user_id, role_id):
         return False
 
 
-
-
-
 def get_current_user():
-    token = request.headers.get('Authorization', None)
+    token = request.headers.get("Authorization", None)
     if token:
         user = User.query.filter(User.token == token).first()
         if user:
@@ -86,16 +94,10 @@ def get_current_user():
     return None
 
 
-
-
-
-
-
-
 def check_password_was_not_used_earlier(current_hash, previous_hashes):
     if not previous_hashes or not current_hash:
         return False
-    hashes = previous_hashes.split(';')
+    hashes = previous_hashes.split(";")
     for current in hashes:
         if current_hash == current:
             return True
